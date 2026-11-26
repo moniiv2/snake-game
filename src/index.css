@@ -15,8 +15,16 @@ body,
   overscroll-behavior: none;
   background-color: #060812;
   color: #f8fafc;
-  font-family:
+  /* font-family:
     'Inter',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif; */
+  font-family:
+    'Chelsea Market',
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
