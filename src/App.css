@@ -5,11 +5,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 18%, var(--bg-to), var(--bg-from) 75%);
-  padding:
-    max(10px, env(safe-area-inset-top))
-    max(12px, env(safe-area-inset-right))
-    max(10px, env(safe-area-inset-bottom))
+  background: radial-gradient(
+    circle at 50% 18%,
+    var(--bg-to),
+    var(--bg-from) 75%
+  );
+  padding: max(10px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom))
     max(12px, env(safe-area-inset-left));
   overflow: hidden;
   transition: background 0.45s ease;
@@ -268,6 +270,8 @@
   max-width: 390px;
   max-height: 100%;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(156, 163, 175, 0.5) transparent;
   padding: 20px 20px 18px;
   border-radius: 20px;
   background: var(--ui-surface);
@@ -277,6 +281,24 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+/* Chrome, Edge, and Safari */
+.overlay-card::-webkit-scrollbar {
+  width: 5px; /* Vertical scrollbar thickness */
+  height: 5px; /* Horizontal scrollbar thickness */
+}
+
+.overlay-card::-webkit-scrollbar-track {
+  background: transparent; /* Hides the bulky background track */
+}
+
+.overlay-card::-webkit-scrollbar-thumb {
+  background-color: rgba(156, 163, 175, 0.45); /* Subtle translucent pill */
+  border-radius: 9999px; /* Fully rounded ends */
+}
+
+.overlay-card::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(156, 163, 175, 0.8); /* Brightens slightly on hover */
 }
 
 .overlay-badge {
@@ -305,7 +327,11 @@
   align-self: center;
   padding: 5px 12px;
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(245, 158, 11, 0.16));
+  background: linear-gradient(
+    135deg,
+    rgba(251, 191, 36, 0.24),
+    rgba(245, 158, 11, 0.16)
+  );
   border: 1px solid rgba(251, 191, 36, 0.55);
   color: #fde047;
   font-size: 12px;
@@ -319,7 +345,12 @@
   font-size: clamp(30px, 6vw, 40px);
   font-weight: 900;
   letter-spacing: 0.12em;
-  background: linear-gradient(135deg, #ffffff 20%, var(--accent) 65%, var(--accent-alt));
+  background: linear-gradient(
+    135deg,
+    #ffffff 20%,
+    var(--accent) 65%,
+    var(--accent-alt)
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -501,7 +532,9 @@
   color: #f1f5f9;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  transition: transform 0.15s ease, background 0.2s ease;
+  transition:
+    transform 0.15s ease,
+    background 0.2s ease;
 }
 
 .secondary-btn:hover {
