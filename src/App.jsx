@@ -55,14 +55,14 @@ function App() {
   };
 
   return (
-    <div className="app-shell" style={themeVars}>
+    <div className='app-shell' style={themeVars}>
       {/* Animated Ambient Backdrop Orbs */}
-      <div className="ambient-backdrop" aria-hidden="true">
-        <div className="ambient-orb orb-1" />
-        <div className="ambient-orb orb-2" />
+      <div className='ambient-backdrop' aria-hidden='true'>
+        <div className='ambient-orb orb-1' />
+        <div className='ambient-orb orb-2' />
       </div>
 
-      <main className="game-layout">
+      <main className='game-layout'>
         <HudBar
           score={score}
           highScore={highScore}
@@ -77,7 +77,7 @@ function App() {
           onOpenSettings={handleOpenSettings}
         />
 
-        <div className="arena-wrapper">
+        <div className='arena-wrapper'>
           <GameCanvas
             engineRef={engineRef}
             theme={theme}

@@ -8,45 +8,45 @@ export function TouchControls({ onDirection }) {
   };
 
   return (
-    <div className="touch-dpad" aria-label="Directional controls">
-      <div className="dpad-grid">
+    <div className='touch-dpad' aria-label='Directional controls'>
+      <div className='dpad-grid'>
         <div />
         <button
-          type="button"
-          className="dpad-btn"
+          type='button'
+          className='dpad-btn'
           onPointerDown={trigger(DIRECTIONS.UP)}
-          aria-label="Move Up"
+          aria-label='Move Up'
         >
-          <ArrowIcon dir="up" size={24} />
+          <ArrowIcon dir='up' size={26} />
         </button>
         <div />
 
         <button
-          type="button"
-          className="dpad-btn"
+          type='button'
+          className='dpad-btn'
           onPointerDown={trigger(DIRECTIONS.LEFT)}
-          aria-label="Move Left"
+          aria-label='Move Left'
         >
-          <ArrowIcon dir="left" size={24} />
+          <ArrowIcon dir='left' size={26} />
         </button>
-        <div className="dpad-center" aria-hidden="true" />
+        <div className='dpad-center' aria-hidden='true' />
         <button
-          type="button"
-          className="dpad-btn"
+          type='button'
+          className='dpad-btn'
           onPointerDown={trigger(DIRECTIONS.RIGHT)}
-          aria-label="Move Right"
+          aria-label='Move Right'
         >
-          <ArrowIcon dir="right" size={24} />
+          <ArrowIcon dir='right' size={26} />
         </button>
 
         <div />
         <button
-          type="button"
-          className="dpad-btn"
+          type='button'
+          className='dpad-btn'
           onPointerDown={trigger(DIRECTIONS.DOWN)}
-          aria-label="Move Down"
+          aria-label='Move Down'
         >
-          <ArrowIcon dir="down" size={24} />
+          <ArrowIcon dir='down' size={26} />
         </button>
         <div />
       </div>

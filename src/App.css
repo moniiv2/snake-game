@@ -568,7 +568,7 @@
   display: grid;
   grid-template-columns: repeat(3, 56px);
   grid-template-rows: repeat(3, 48px);
-  gap: 6px;
+  gap: 18px;
   align-items: center;
   justify-items: center;
 }

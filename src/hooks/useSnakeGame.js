@@ -43,7 +43,7 @@ function loadSettings() {
     const defaults = {
       themeId: 'neon',
       speedMode: 'classic',
-      wallMode: 'walls',
+      wallMode: 'wrap',
       muted: false,
       showDpad: isTouch,
     };
@@ -220,31 +220,34 @@ export function useSnakeGame() {
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
 
-  const spawnParticles = useCallback((gx, gy, color, count = 18, options = {}) => {
-    const engine = engineRef.current;
-    const { speed = 5.5, size = 3.5, confetti = false } = options;
-    const palette = confetti
-      ? ['#34d399', '#38bdf8', '#fbbf24', '#fb7185', '#c084fc']
-      : [color, '#ffffff'];
+  const spawnParticles = useCallback(
+    (gx, gy, color, count = 18, options = {}) => {
+      const engine = engineRef.current;
+      const { speed = 5.5, size = 3.5, confetti = false } = options;
+      const palette = confetti
+        ? ['#34d399', '#38bdf8', '#fbbf24', '#fb7185', '#c084fc']
+        : [color, '#ffffff'];
 
-    for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-      const vel = speed * (0.45 + Math.random() * 0.85);
-      engine.particles.push({
-        x: gx + 0.5,
-        y: gy + 0.5,
-        vx: Math.cos(angle) * vel,
-        vy: Math.sin(angle) * vel,
-        life: 1,
-        decay: 1.4 + Math.random() * 1.1,
-        size: size * (0.65 + Math.random() * 0.8),
-        color: palette[Math.floor(Math.random() * palette.length)],
-        confetti,
-        rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 10,
-      });
-    }
-  }, []);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const vel = speed * (0.45 + Math.random() * 0.85);
+        engine.particles.push({
+          x: gx + 0.5,
+          y: gy + 0.5,
+          vx: Math.cos(angle) * vel,
+          vy: Math.sin(angle) * vel,
+          life: 1,
+          decay: 1.4 + Math.random() * 1.1,
+          size: size * (0.65 + Math.random() * 0.8),
+          color: palette[Math.floor(Math.random() * palette.length)],
+          confetti,
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 10,
+        });
+      }
+    },
+    [],
+  );
 
   const spawnRing = useCallback((gx, gy, color, maxRadius = 2.8) => {
     engineRef.current.rings.push({
@@ -283,7 +286,8 @@ export function useSnakeGame() {
     const now = performance.now();
     const initialSnake = createInitialSnake();
     const food = getFreeCell(initialSnake, GRID_SIZE) || { x: 14, y: 10 };
-    const speedCfg = SPEED_MODES[settingsRef.current.speedMode] || SPEED_MODES.classic;
+    const speedCfg =
+      SPEED_MODES[settingsRef.current.speedMode] || SPEED_MODES.classic;
 
     const engine = engineRef.current;
     engine.snake = initialSnake.map((s) => ({ ...s }));
@@ -340,34 +344,44 @@ export function useSnakeGame() {
     });
   }, []);
 
-  const queueDirection = useCallback((nextDir) => {
-    if (!nextDir) return;
-    if (statusRef.current === 'idle') {
-      resetBoard(true);
-      // Allow starting directly with an immediate non-opposite turn
-      if (!isOppositeDirection(nextDir, DIRECTIONS.RIGHT) && nextDir.name !== 'RIGHT') {
-        engineRef.current.inputQueue.push(nextDir);
+  const queueDirection = useCallback(
+    (nextDir) => {
+      if (!nextDir) return;
+      if (statusRef.current === 'idle') {
+        resetBoard(true);
+        // Allow starting directly with an immediate non-opposite turn
+        if (
+          !isOppositeDirection(nextDir, DIRECTIONS.RIGHT) &&
+          nextDir.name !== 'RIGHT'
+        ) {
+          engineRef.current.inputQueue.push(nextDir);
+        }
+        return;
       }
-      return;
-    }
-    if (statusRef.current !== 'playing') return;
+      if (statusRef.current !== 'playing') return;
 
-    const engine = engineRef.current;
-    const queue = engine.inputQueue;
-    const lastPlanned = queue.length > 0 ? queue[queue.length - 1] : engine.direction;
+      const engine = engineRef.current;
+      const queue = engine.inputQueue;
+      const lastPlanned =
+        queue.length > 0 ? queue[queue.length - 1] : engine.direction;
 
-    if (lastPlanned.name === nextDir.name || isOppositeDirection(lastPlanned, nextDir)) {
-      return;
-    }
-
-    if (queue.length < 2) {
-      queue.push(nextDir);
-      soundEngine.playTurn();
-      if (typeof navigator !== 'undefined' && navigator.vibrate) {
-        navigator.vibrate(6);
+      if (
+        lastPlanned.name === nextDir.name ||
+        isOppositeDirection(lastPlanned, nextDir)
+      ) {
+        return;
       }
-    }
-  }, [resetBoard]);
+
+      if (queue.length < 2) {
+        queue.push(nextDir);
+        soundEngine.playTurn();
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          navigator.vibrate(6);
+        }
+      }
+    },
+    [resetBoard],
+  );
 
   // Step discrete game logic forward by one grid tick
   const stepTick = useCallback(
@@ -375,7 +389,8 @@ export function useSnakeGame() {
       const engine = engineRef.current;
       const curSettings = settingsRef.current;
       const activeTheme = THEMES[curSettings.themeId] || THEMES.neon;
-      const speedCfg = SPEED_MODES[curSettings.speedMode] || SPEED_MODES.classic;
+      const speedCfg =
+        SPEED_MODES[curSettings.speedMode] || SPEED_MODES.classic;
 
       // Consume next buffered turn
       if (engine.inputQueue.length > 0) {
@@ -393,7 +408,12 @@ export function useSnakeGame() {
       if (curSettings.wallMode === 'wrap') {
         nextX = ((nextX % GRID_SIZE) + GRID_SIZE) % GRID_SIZE;
         nextY = ((nextY % GRID_SIZE) + GRID_SIZE) % GRID_SIZE;
-      } else if (nextX < 0 || nextX >= GRID_SIZE || nextY < 0 || nextY >= GRID_SIZE) {
+      } else if (
+        nextX < 0 ||
+        nextX >= GRID_SIZE ||
+        nextY < 0 ||
+        nextY >= GRID_SIZE
+      ) {
         // Wall crash!
         engine.crashedAt = now;
         engine.shake = 12;
@@ -421,13 +441,18 @@ export function useSnakeGame() {
           ? engine.snake
           : engine.snake.slice(0, engine.snake.length - 1);
 
-      const hitSelf = bodyToCheck.some((seg) => seg.x === nextX && seg.y === nextY);
+      const hitSelf = bodyToCheck.some(
+        (seg) => seg.x === nextX && seg.y === nextY,
+      );
       if (hitSelf) {
         engine.crashedAt = now;
         engine.shake = 12;
         engine.flashAlpha = 0.28;
         engine.flashColor = '#ef4444';
-        spawnParticles(nextX, nextY, activeTheme.snakeHead, 28, { speed: 6.5, size: 4 });
+        spawnParticles(nextX, nextY, activeTheme.snakeHead, 28, {
+          speed: 6.5,
+          size: 4,
+        });
         spawnRing(nextX, nextY, '#ef4444', 3.4);
         soundEngine.playCrash();
         if (typeof navigator !== 'undefined' && navigator.vibrate) {
@@ -452,14 +477,15 @@ export function useSnakeGame() {
           engine.bonusFood.y,
           activeTheme.bonusPrimary,
           10,
-          { speed: 3, size: 2.5 }
+          { speed: 3, size: 2.5 },
         );
         engine.bonusFood = null;
       }
 
       // Handle eating food or bonus
       if (willEatFood || willEatBonus) {
-        const withinCombo = engine.lastEatAt > 0 && now - engine.lastEatAt <= COMBO_WINDOW_MS;
+        const withinCombo =
+          engine.lastEatAt > 0 && now - engine.lastEatAt <= COMBO_WINDOW_MS;
         const nextCombo = withinCombo ? Math.min(6, engine.combo + 1) : 1;
         engine.combo = nextCombo;
         engine.lastEatAt = now;
@@ -487,7 +513,7 @@ export function useSnakeGame() {
             nextY,
             nextCombo > 1 ? `+${points} x${nextCombo}` : `+${points}`,
             nextCombo > 1 ? activeTheme.bonusPrimary : activeTheme.foodPrimary,
-            nextCombo > 1 ? 1.15 : 1
+            nextCombo > 1 ? 1.15 : 1,
           );
           engine.shake = Math.max(engine.shake, 3.2);
           soundEngine.playEat(nextCombo);
@@ -495,7 +521,7 @@ export function useSnakeGame() {
           // Accelerate smoothly
           engine.tickDuration = Math.max(
             speedCfg.minMs,
-            speedCfg.baseMs - engine.foodsEaten * speedCfg.stepMs
+            speedCfg.baseMs - engine.foodsEaten * speedCfg.stepMs,
           );
 
           // Spawn next regular food
@@ -518,12 +544,23 @@ export function useSnakeGame() {
           }
 
           // Spawn bonus star periodically
-          if (engine.foodsEaten % BONUS_SPAWN_EVERY === 0 && !engine.bonusFood) {
-            const bonusCell = getFreeCell([...engine.snake, engine.food], GRID_SIZE);
+          if (
+            engine.foodsEaten % BONUS_SPAWN_EVERY === 0 &&
+            !engine.bonusFood
+          ) {
+            const bonusCell = getFreeCell(
+              [...engine.snake, engine.food],
+              GRID_SIZE,
+            );
             if (bonusCell) {
               engine.bonusFood = bonusCell;
               engine.bonusSpawnAt = now;
-              spawnRing(bonusCell.x, bonusCell.y, activeTheme.bonusPrimary, 2.4);
+              spawnRing(
+                bonusCell.x,
+                bonusCell.y,
+                activeTheme.bonusPrimary,
+                2.4,
+              );
             }
           }
         }
@@ -536,7 +573,13 @@ export function useSnakeGame() {
             confetti: true,
           });
           spawnRing(nextX, nextY, activeTheme.bonusPrimary, 3.8);
-          spawnPopup(nextX, nextY, `STAR +${points}!`, activeTheme.bonusPrimary, 1.3);
+          spawnPopup(
+            nextX,
+            nextY,
+            `STAR +${points}!`,
+            activeTheme.bonusPrimary,
+            1.3,
+          );
           engine.shake = Math.max(engine.shake, 6.5);
           engine.flashAlpha = 0.16;
           engine.flashColor = activeTheme.bonusPrimary;
@@ -568,7 +611,10 @@ export function useSnakeGame() {
           setHighScores((prev) => {
             const updated = { ...prev, [currentModeKey]: engine.score };
             try {
-              localStorage.setItem(STORAGE_KEYS.HIGH_SCORES, JSON.stringify(updated));
+              localStorage.setItem(
+                STORAGE_KEYS.HIGH_SCORES,
+                JSON.stringify(updated),
+              );
             } catch {
               // ignore
             }
@@ -583,7 +629,7 @@ export function useSnakeGame() {
 
       return true;
     },
-    [spawnParticles, spawnPopup, spawnRing]
+    [spawnParticles, spawnPopup, spawnRing],
   );
 
   // Advance continuous animations each RAF frame
@@ -599,7 +645,10 @@ export function useSnakeGame() {
           engine.lastTickAt = now - engine.tickDuration;
           elapsed = engine.tickDuration;
         }
-        while (elapsed >= engine.tickDuration && statusRef.current === 'playing') {
+        while (
+          elapsed >= engine.tickDuration &&
+          statusRef.current === 'playing'
+        ) {
           engine.lastTickAt += engine.tickDuration;
           elapsed -= engine.tickDuration;
           const alive = stepTick(now);
@@ -607,7 +656,10 @@ export function useSnakeGame() {
         }
         engine.tickAlpha =
           statusRef.current === 'playing'
-            ? Math.min(1, Math.max(0, (now - engine.lastTickAt) / engine.tickDuration))
+            ? Math.min(
+                1,
+                Math.max(0, (now - engine.lastTickAt) / engine.tickDuration),
+              )
             : 1;
 
         // Update combo decay bar for HUD
@@ -630,7 +682,7 @@ export function useSnakeGame() {
 
       advanceVisualFx(engine, dtSec);
     },
-    [stepTick]
+    [stepTick],
   );
 
   // Global keyboard bindings
@@ -665,7 +717,10 @@ export function useSnakeGame() {
           queueDirection(DIRECTIONS.RIGHT);
           break;
         case ' ':
-          if (statusRef.current === 'idle' || statusRef.current === 'gameover') {
+          if (
+            statusRef.current === 'idle' ||
+            statusRef.current === 'gameover'
+          ) {
             startGame();
           } else {
             togglePause();
@@ -674,7 +729,10 @@ export function useSnakeGame() {
         case 'p':
         case 'P':
         case 'Escape':
-          if (statusRef.current === 'playing' || statusRef.current === 'paused') {
+          if (
+            statusRef.current === 'playing' ||
+            statusRef.current === 'paused'
+          ) {
             togglePause();
           }
           break;

@@ -4,23 +4,23 @@ export const SPEED_MODES = {
   chill: {
     id: 'chill',
     label: 'Chill',
-    baseMs: 165,
-    minMs: 100,
-    stepMs: 1.0,
+    baseMs: 200,
+    minMs: 160,
+    stepMs: 0.6,
   },
   classic: {
     id: 'classic',
     label: 'Classic',
-    baseMs: 132,
-    minMs: 88,
-    stepMs: 1.5,
+    baseMs: 180,
+    minMs: 140,
+    stepMs: 0.8,
   },
   hyper: {
     id: 'hyper',
     label: 'Hyper',
-    baseMs: 82,
-    minMs: 62,
-    stepMs: 2.0,
+    baseMs: 140,
+    minMs: 100,
+    stepMs: 1.2,
   },
 };
 
