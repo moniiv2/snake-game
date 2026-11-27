@@ -245,7 +245,8 @@ export function GameCanvas({
       // 7. Bonus Star Food (Rotating Star + Countdown Ring)
       if (engine.bonusFood) {
         const age = now - engine.bonusSpawnAt;
-        const lifeRatio = clamp(1 - age / BONUS_LIFETIME_MS, 0, 1);
+        const lifetime = engine.bonusLifetimeMs || BONUS_LIFETIME_MS;
+        const lifeRatio = clamp(1 - age / lifetime, 0, 1);
         const spawnT = clamp(age / 320, 0, 1);
         const popScale = easeOutBack(spawnT);
         const blinkUrgency =

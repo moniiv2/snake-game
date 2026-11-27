@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BONUS_LIFETIME_MS,
+  BONUS_MIN_LIFETIME_MS,
   BONUS_SPAWN_EVERY,
   COMBO_WINDOW_MS,
   DIRECTIONS,
@@ -79,7 +80,9 @@ function createEngineState() {
     foodSpawnAt: 0,
     bonusFood: null,
     bonusSpawnAt: 0,
+    bonusLifetimeMs: BONUS_LIFETIME_MS,
     foodsEaten: 0,
+    activePlayMs: 0,
     score: 0,
     combo: 1,
     lastEatAt: 0,
@@ -298,7 +301,9 @@ export function useSnakeGame() {
     engine.foodSpawnAt = now;
     engine.bonusFood = null;
     engine.bonusSpawnAt = 0;
+    engine.bonusLifetimeMs = BONUS_LIFETIME_MS;
     engine.foodsEaten = 0;
+    engine.activePlayMs = 0;
     engine.score = 0;
     engine.combo = 1;
     engine.lastEatAt = 0;
@@ -377,6 +382,13 @@ export function useSnakeGame() {
         soundEngine.playTurn();
         if (typeof navigator !== 'undefined' && navigator.vibrate) {
           navigator.vibrate(6);
+        }
+        const now = performance.now();
+        if (
+          queue.length === 1 &&
+          now - engine.lastTickAt >= engine.tickDuration * 0.6
+        ) {
+          engine.lastTickAt = now - engine.tickDuration;
         }
       }
     },
@@ -471,7 +483,10 @@ export function useSnakeGame() {
       engine.snake = nextSnake;
 
       // Expire bonus food if timed out
-      if (engine.bonusFood && now - engine.bonusSpawnAt > BONUS_LIFETIME_MS) {
+      if (
+        engine.bonusFood &&
+        now - engine.bonusSpawnAt > (engine.bonusLifetimeMs || BONUS_LIFETIME_MS)
+      ) {
         spawnParticles(
           engine.bonusFood.x,
           engine.bonusFood.y,
@@ -518,11 +533,7 @@ export function useSnakeGame() {
           engine.shake = Math.max(engine.shake, 3.2);
           soundEngine.playEat(nextCombo);
 
-          // Accelerate smoothly
-          engine.tickDuration = Math.max(
-            speedCfg.minMs,
-            speedCfg.baseMs - engine.foodsEaten * speedCfg.stepMs,
-          );
+          // Speed is updated continuously in stepFrame from foodsEaten + activePlayMs
 
           // Spawn next regular food
           const occupied = engine.bonusFood
@@ -553,8 +564,13 @@ export function useSnakeGame() {
               GRID_SIZE,
             );
             if (bonusCell) {
+              const speedRatio = engine.tickDuration / speedCfg.baseMs;
               engine.bonusFood = bonusCell;
               engine.bonusSpawnAt = now;
+              engine.bonusLifetimeMs = Math.max(
+                BONUS_MIN_LIFETIME_MS,
+                Math.round(BONUS_LIFETIME_MS * speedRatio),
+              );
               spawnRing(
                 bonusCell.x,
                 bonusCell.y,
@@ -639,6 +655,17 @@ export function useSnakeGame() {
 
       // Update game logic ticks while playing
       if (statusRef.current === 'playing') {
+        const speedCfg =
+          SPEED_MODES[settingsRef.current.speedMode] || SPEED_MODES.classic;
+        engine.activePlayMs += dtSec * 1000;
+        const playSeconds = engine.activePlayMs / 1000;
+        engine.tickDuration = Math.max(
+          speedCfg.minMs,
+          speedCfg.baseMs -
+            engine.foodsEaten * speedCfg.stepMs -
+            playSeconds * speedCfg.timeRampMsPerSec,
+        );
+
         let elapsed = now - engine.lastTickAt;
         // Catch up safely without spiral of death after tab switch
         if (elapsed > engine.tickDuration * 3) {
